@@ -1,0 +1,12 @@
+com/example/gestion_hotel/Controller/AgenceController.class
+com/example/gestion_hotel/GestionHotelApplication.class
+com/example/gestion_hotel/Models/Agence.class
+com/example/gestion_hotel/GestionHotelApplication$1.class
+com/example/gestion_hotel/client/Model/Chambre.class
+com/example/gestion_hotel/client/Model/Hotel.class
+com/example/gestion_hotel/Dto/FormDTO.class
+com/example/gestion_hotel/data/DatabaseInitializer.class
+com/example/gestion_hotel/Dto/AgenceDto.class
+com/example/gestion_hotel/client/configuration/RestTemplateConfig.class
+com/example/gestion_hotel/repository/AgenceRepository.class
+com/example/gestion_hotel/client/Model/HotelAPIClient.class

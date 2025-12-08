@@ -1,0 +1,44 @@
+<form [formGroup]="searchForm" (ngSubmit)="onSubmit()">
+  <div>
+    <label>Ville:</label>
+    <input formControlName="ville" placeholder="Paris">
+  </div>
+
+  <div>
+    <label>Date début:</label>
+    <input type="date" formControlName="dateDebut">
+  </div>
+
+  <div>
+    <label>Date fin:</label>
+    <input type="date" formControlName="dateFin">
+  </div>
+
+  <div>
+    <label>Nombre de personnes:</label>
+    <input type="number" formControlName="nbPersonnes" min="1">
+  </div>
+
+  <div>
+    <label>Nombre minimum d'étoiles:</label>
+    <input type="number" formControlName="nbEtoilesMin" min="1">
+  </div>
+
+  <button type="submit" [disabled]="searchForm.invalid">Rechercher</button>
+</form>
+
+<hr>
+<div *ngIf="loading">
+  <p>Chargement des hôtels, veuillez patienter...</p>
+</div>
+<div *ngFor="let agence of agences">
+  <h2>Agence: {{ agence.identifiant }}</h2>
+  <h3>{{ agence.pourcentage  }}% de remise</h3>
+
+  <div *ngFor="let hotel of agence.hotelsPartenaires" class="hotel-card">
+    <h3>{{ hotel.nom }} ({{ hotel.nbEtoiles }} ⭐)</h3>
+    <p>{{ hotel.ubication }}</p>
+    <img [src]=" hotel.imgUrl " alt="{{ hotel.nom }}" width="200">
+
+  </div>
+</div>

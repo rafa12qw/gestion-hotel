@@ -1,0 +1,50 @@
+<div class="reservation" *ngIf="selected">
+  <div *ngIf="loading" class="overlay">
+    <div style="display:flex; gap:0.5rem; align-items:center;">
+      <div class="spinner" role="status" aria-hidden="true"></div>
+      <div>Envoi de la réservation…</div>
+    </div>
+  </div>
+  <h2>Réserver: {{ selected.chambre.type }} — {{ selected.hotel.nom }}</h2>
+  <img [src]="selected.chambre.imgUrl || selected.hotel.imgUrl" alt="image" style="max-width:200px;" />
+
+  <div *ngIf="error" class="message" style="color:darkred">{{ error }}</div>
+
+  <ng-container *ngIf="!submitted; else confirmation">
+    <form (ngSubmit)="submit()" class="reservation-form">
+      <label class="field">
+        <span class="field-label">Nom</span>
+        <input [(ngModel)]="nomClient" name="nomClient" required [disabled]="loading" />
+      </label>
+
+      <label class="field">
+        <span class="field-label">Prénom</span>
+        <input [(ngModel)]="prenomClient" name="prenomClient" required [disabled]="loading" />
+      </label>
+
+      <label class="field">
+        <span class="field-label">Date arrivée</span>
+        <input [(ngModel)]="dateArrivee" name="dateArrivee" type="date" required [disabled]="loading" />
+      </label>
+
+      <label class="field">
+        <span class="field-label">Date départ</span>
+        <input [(ngModel)]="dateDepart" name="dateDepart" type="date" required [disabled]="loading" />
+      </label>
+
+      <div class="actions">
+        <button type="submit" [disabled]="loading">{{ loading ? 'En cours...' : 'Confirmer réservation' }}</button>
+      </div>
+    </form>
+  </ng-container>
+
+  <ng-template #confirmation>
+    <div class="message" style="color:green">
+      {{ message }}
+      <div *ngIf="reservationId">ID de confirmation: <strong>{{ reservationId }}</strong></div>
+    </div>
+    <div style="margin-top:0.75rem;">
+      <button (click)="router.navigate(['/'])">Retour aux chambres</button>
+    </div>
+  </ng-template>
+</div>

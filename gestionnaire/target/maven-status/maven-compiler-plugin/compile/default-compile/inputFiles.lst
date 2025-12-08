@@ -1,0 +1,11 @@
+/home/rafael/HAI704I/gestion-hotel (rest)/gestionnaire/src/main/java/com/example/gestion_hotel/Dto/FormDTO.java
+/home/rafael/HAI704I/gestion-hotel (rest)/gestionnaire/src/main/java/com/example/gestion_hotel/client/Model/Chambre.java
+/home/rafael/HAI704I/gestion-hotel (rest)/gestionnaire/src/main/java/com/example/gestion_hotel/client/Model/HotelAPIClient.java
+/home/rafael/HAI704I/gestion-hotel (rest)/gestionnaire/src/main/java/com/example/gestion_hotel/Controller/AgenceController.java
+/home/rafael/HAI704I/gestion-hotel (rest)/gestionnaire/src/main/java/com/example/gestion_hotel/Dto/AgenceDto.java
+/home/rafael/HAI704I/gestion-hotel (rest)/gestionnaire/src/main/java/com/example/gestion_hotel/Models/Agence.java
+/home/rafael/HAI704I/gestion-hotel (rest)/gestionnaire/src/main/java/com/example/gestion_hotel/client/Model/Hotel.java
+/home/rafael/HAI704I/gestion-hotel (rest)/gestionnaire/src/main/java/com/example/gestion_hotel/client/configuration/RestTemplateConfig.java
+/home/rafael/HAI704I/gestion-hotel (rest)/gestionnaire/src/main/java/com/example/gestion_hotel/repository/AgenceRepository.java
+/home/rafael/HAI704I/gestion-hotel (rest)/gestionnaire/src/main/java/com/example/gestion_hotel/GestionHotelApplication.java
+/home/rafael/HAI704I/gestion-hotel (rest)/gestionnaire/src/main/java/com/example/gestion_hotel/data/DatabaseInitializer.java

@@ -1,0 +1,18 @@
+
+<nav style="display:flex; gap:1rem; padding:0.75rem; border-bottom:1px solid #ddd; background:#fafafa; align-items:center;">
+	<a routerLink="/">Chambres</a>
+
+	<span style="margin-left:auto;">
+		<ng-container *ngIf="identifiant; else showLogin">
+			<strong>{{ identifiant }}</strong>
+			<button style="margin-left:0.5rem;" (click)="logout()">Logout</button>
+		</ng-container>
+		<ng-template #showLogin>
+			<a routerLink="/login">Login</a>
+		</ng-template>
+	</span>
+</nav>
+
+<main style="padding:1rem;">
+	<router-outlet></router-outlet>
+</main>

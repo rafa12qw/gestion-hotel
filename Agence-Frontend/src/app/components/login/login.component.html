@@ -1,0 +1,9 @@
+<div class="login">
+  <h2>Login</h2>
+  <div *ngIf="error" class="error">{{ error }}</div>
+  <form (ngSubmit)="submit()">
+    <label>Identifiant<br /><input [(ngModel)]="identifiant" name="identifiant" required /></label>
+    <label>Password<br /><input [(ngModel)]="password" name="password" type="password" required /></label>
+    <button type="submit">Se connecter</button>
+  </form>
+</div>

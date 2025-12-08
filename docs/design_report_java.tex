@@ -1,0 +1,143 @@
+% Rapport de conception - GestionHotel (backend Java)
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{basicstyle=\ttfamily\small,breaklines=true}
+
+\title{Conception du backend Java - GestionHotel}
+\author{Équipe: Projet personnel}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Ce document décrit la conception du backend Java développé pour le projet multi-module "GestionHotel". Il couvre l'architecture Maven multi-module, les entités JPA, les repositories, les services (implémentations), les publications de services SOAP, les clients générés et les instructions pour exécuter le projet Java localement.
+\end{abstract}
+
+\section{Contexte et objectifs}
+Le projet \texttt{gestion-hotel} est organisé en modules Maven (\texttt{gestionnaire}, \texttt{hotel\_a}, \texttt{hotel\_b}, \texttt{hotel\_c}). Le module principal \texttt{gestionnaire} implémente un service central de gestion des hôtels, chambres et réservations, exposé via des endpoints SOAP.
+
+Objectifs:
+\begin{itemize}
+  \item fournir une API pour récupérer les hôtels, chambres et gérer les réservations,
+  \item persister les données via JPA/H2 pour le développement,
+  \item exposer des endpoints SOAP et consommer des services SOAP externes (clients pour les modules hotel_a/b/c),
+  \item démontrer un cycle complet: entités, repositories, services, publication de services.
+\end{itemize}
+
+\section{Architecture du projet}
+Le POM racine définit les modules suivants:
+\begin{itemize}
+  \item \texttt{gestionnaire} : coeur applicatif (Spring Boot + JPA + H2 + SOAP publishing),
+  \item \texttt{hotel\_a}, \texttt{hotel\_b}, \texttt{hotel\_c} : modules représentant des fournisseurs externes (services SOAP) ou microservices.
+\end{itemize}
+
+Le module \texttt{gestionnaire} a pour structure:
+\begin{itemize}
+  \item \texttt{Models} : entités JPA (Hotel, Chambre, Reservation, Agence),
+  \item \texttt{repository} : interfaces Spring Data JPA (HotelRepository, ChambreRepository, ReservationRepository, AgenceRepository),
+  \item \texttt{Services} : interfaces exposant l'API (HotelService, ReservationService, ...),
+  \item \texttt{Implementations} : classes marquées \texttt{@Service} et \texttt{@WebService} (implémentations effectives),
+  \item \texttt{Publishers} : classes de configuration qui publient les services JAX-WS via \texttt{Endpoint.publish(...)} sur des URI locales.
+\end{itemize}
+
+\section{Entités et persistance}
+Les entités principales sont:
+\begin{itemize}
+  \item \texttt{Hotel} : contient identifiant, nom, localisation, listes de chambres et réservations, relation ManyToMany vers \texttt{Agence}.
+  \item \texttt{Chambre} : type, prix, image, relation ManyToOne vers \texttt{Hotel}.
+  \item \texttt{Reservation} : informations client, dates, prix total, relation ManyToOne vers Hotel, Agence, Chambre.
+  \item \texttt{Agence} : identifiant, pourcentage tarifaire pour partenaires.
+\end{itemize}
+
+Persistance : Spring Data JPA est utilisé avec une base \texttt{H2} (scope runtime). Les repositories étendent \texttt{JpaRepository} pour CRUD et méthodes de recherche.
+
+Exemple d'entité (simplifiée):
+\begin{lstlisting}
+@Entity
+public class Chambre {
+  @Id @GeneratedValue private Long id;
+  private String type; private float prix; private String imgUrl;
+  @ManyToOne @JoinColumn(name = "hotel_id") private Hotel hotel;
+}
+\end{lstlisting}
+
+\section{Services et implémentations}
+Les interfaces de services (dans \texttt{Services}) définissent les opérations exposées. Les implémentations (dans \texttt{Implementations}) fournissent la logique métier, combinant données persistées (via repositories) et règles (calcul prix, vérification disponibilité, etc.).
+
+La gestion des réservations est faite par \texttt{ReservationServiceImpl} :
+\begin{itemize}
+  \item lit les entités via les repositories au démarrage (\texttt{@PostConstruct}),
+  \item calcule le prix total en tenant compte des pourcentages des agences partenaires,
+  \item sauvegarde les réservations via \texttt{reservationRepository.save(...)},
+  \item publie les services SOAP pour être consommés par des clients externes.
+\end{itemize}
+
+\section{Publication SOAP et clients}
+Les implémentations portent l'annotation \texttt{@WebService} et sont publiées via \texttt{Endpoint.publish} dans les classes \texttt{Publishers} (ex: \texttt{ReservationPublisher} publie sur \texttt{http://localhost:8002/reservations}).
+
+Le projet contient des clients JAX-WS générés (paquets \texttt{clientA}, \texttt{clientB}, \texttt{clientC}) permettant d'appeler des services de chambres externes (exposés par \texttt{hotel\_a}, etc.). Ces classes ont été générées par l'outil JAX-WS (wsimport) et fournissent des stubs pour les appels SOAP.
+
+\section{Fichiers importants (sélection)}
+\begin{longtable}{p{0.9\linewidth}}
+gestionnaire/src/main/java/com/example/gestion_hotel/GestionHotelApplication.java \\
+gestionnaire/src/main/java/com/example/gestion_hotel/Models/Hotel.java \\
+gestionnaire/src/main/java/com/example/gestion_hotel/Models/Chambre.java \\
+gestionnaire/src/main/java/com/example/gestion_hotel/Models/Reservation.java \\
+gestionnaire/src/main/java/com/example/gestion_hotel/repository/ReservationRepository.java \\
+gestionnaire/src/main/java/com/example/gestion_hotel/Services/ReservationService.java \\
+gestionnaire/src/main/java/com/example/gestion_hotel/Implementations/ReservationServiceImpl.java \\
+gestionnaire/src/main/java/com/example/gestion_hotel/Publishers/ReservationPublisher.java \\
+gestionnaire/src/main/java/com/example/gestion_hotel/clientA/ChambreServiceA.java \\
+\end{longtable}
+
+\section{Exécution et tests locaux}
+Prérequis : Java 8 (ou conforme à la propriété \texttt{java.version}) et Maven.
+
+Pour lancer le module \texttt{gestionnaire} en mode développement :
+\begin{lstlisting}
+cd gestion-hotel/gestionnaire
+mvn spring-boot:run
+\end{lstlisting}
+
+Cela démarre l'application Spring Boot et publie les endpoints SOAP (les URI sont imprimés dans la console, par exemple \texttt{http://localhost:8002/reservations}).
+
+Pour exécuter l'ensemble du projet multi-module (build) :
+\begin{lstlisting}
+cd gestion-hotel
+mvn clean install
+\end{lstlisting}
+
+\section{Tests et qualité}
+Le projet contient un module de tests (dépendance \texttt{spring-boot-starter-test}) ; il est recommandé d'ajouter des tests unitaires pour:
+\begin{itemize}
+  \item les services métier (mock des repositories),
+  \item les repositories (test d'intégration avec H2),
+  \item les endpoints SOAP (tests d'intégration).
+\end{itemize}
+
+\section{Améliorations possibles}
+\begin{itemize}
+  \item Remplacer publication JAX-WS manuelle par Spring Web Services ou exposer une API REST (Spring MVC) pour facilité d'intégration avec des frontends modernes,
+  \item Externaliser la base H2 vers une base persistante (Postgres, MySQL) en environnement de production,
+  \item Ajouter gestion des transactions et validations côté service,
+  \item Documenter les endpoints SOAP avec WSDL accessibles et utiliser OpenAPI/Swagger si une API REST est ajoutée.
+\end{itemize}
+
+\section{Compilation du rapport}
+Le fichier se trouve dans \texttt{docs/design_report_java.tex} à la racine du dépôt. Pour compiler :
+\begin{lstlisting}
+cd docs
+pdflatex design_report_java.tex
+# ou xelatex si vous préférez
+xelatex design_report_java.tex
+\end{lstlisting}
+
+\vspace{1em}
+\noindent Rapport généré — fin du document.
+\end{document}

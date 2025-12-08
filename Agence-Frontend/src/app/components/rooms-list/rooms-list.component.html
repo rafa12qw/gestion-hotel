@@ -1,0 +1,16 @@
+<div class="rooms-list">
+  <h2>Chambres disponibles</h2>
+
+  <div *ngIf="loading">Chargement...</div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <div *ngFor="let item of chambres" class="card">
+    <img [src]="item.chambre.imgUrl || item.hotel.imgUrl" alt="chambre image" />
+    <div class="info">
+      <h3>{{ item.chambre.type }} — {{ item.hotel.nom }}</h3>
+      <p>Prix: {{ item.chambre.prix }} €</p>
+      <p>Places: {{ item.chambre.nbPersonnes }}</p>
+      <button (click)="reserve(item)">Réserver</button>
+    </div>
+  </div>
+</div>
